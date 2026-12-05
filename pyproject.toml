@@ -1,0 +1,9 @@
+[project]
+name = "pension-data-quality"
+version = "0.1.0"
+description = "Data-quality checks and missing-salary estimation for a synthetic pension scheme membership file"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

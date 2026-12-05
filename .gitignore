@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated files: anyone can recreate them by running the generator
+data/
+output/
+
+# Editors
+.idea/
+.vscode/
