@@ -1,5 +1,8 @@
 # Pension data-quality checker
 
+[![tests](https://github.com/d-houston/pension-data-quality/actions/workflows/tests.yml/badge.svg)](https://github.com/d-houston/pension-data-quality/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+
 Automated data-quality checks for a defined benefit pension scheme's membership
 file, plus a machine learning step that estimates missing salaries.
 
@@ -51,6 +54,14 @@ The Excel report (`output/data_quality_report.xlsx`) has these sheets:
 - **Records to query:** each flagged record with its issues listed; the sheet you'd send to an administrator.
 - **Issues:** one row per failed check, for filtering.
 - **Evaluation:** detection rate by error type.
+
+**Records to query:** each flagged record with the reason, ready to send to the administrator. Row 178 shows a salary typo (£8.28m) caught by the age-band median check.
+
+![Records to query sheet](docs/records-to-query.png)
+
+**Summary:** every check, its severity and how many records it flagged.
+
+![Summary sheet](docs/summary.png)
 
 ### Missing-salary estimates
 

@@ -41,7 +41,9 @@ def _write_sheet(writer: pd.ExcelWriter, df: pd.DataFrame, name: str) -> None:
     for column_cells in ws.columns:
         header = column_cells[0].value or ""
         longest = max(len(str(c.value)) for c in column_cells if c.value is not None)
-        ws.column_dimensions[column_cells[0].column_letter].width = min(longest + 2, 70)
+        # +5 on the header leaves room for the filter arrow
+        width = max(longest + 2, len(str(header)) + 5)
+        ws.column_dimensions[column_cells[0].column_letter].width = min(width, 120)
         if header.startswith("date_"):
             for c in column_cells[1:]:
                 c.number_format = "dd/mm/yyyy"

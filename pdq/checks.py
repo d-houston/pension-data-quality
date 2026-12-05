@@ -134,7 +134,7 @@ def _missing_sex(df):
     return df["sex"].isna()
 
 
-@check("invalid_sex_code", "error", f"Sex code is not one of {sorted(VALID_SEX_CODES)}")
+@check("invalid_sex_code", "error", f"Sex code is not one of: {', '.join(sorted(VALID_SEX_CODES))}")
 def _invalid_sex(df):
     return df["sex"].notna() & ~df["sex"].isin(VALID_SEX_CODES)
 
@@ -143,7 +143,7 @@ def _invalid_sex(df):
 # Status and service dates
 # ---------------------------------------------------------------------------
 
-@check("invalid_status", "error", f"Status is not one of {sorted(VALID_STATUSES)}")
+@check("invalid_status", "error", f"Status is not one of: {', '.join(sorted(VALID_STATUSES))}")
 def _invalid_status(df):
     return ~df["status"].isin(VALID_STATUSES)
 
