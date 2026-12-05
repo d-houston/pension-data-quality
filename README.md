@@ -84,6 +84,28 @@ age and service can't explain, so no model could do much better with these
 inputs. With real data, adding fields like grade or location is where the
 model would really help.
 
+## How this fits real practice
+
+In pension administration and actuarial work, the normal fix for a data
+problem is to **raise a query with the administrator** and use the corrected
+figure. Estimates are a temporary, documented fallback: for example, when a
+valuation or buy-in quote can't wait for every query to be answered. Insurers
+handle this with a "true-up" once the final data is in. The project is built
+around that order of priority:
+
+1. **Queries come first.** The main output is the "Records to query" sheet:
+   the list you would send to the administrator, with the reason for each
+   record.
+2. **Estimates are provisional.** Missing salaries are filled only so work can
+   go ahead while queries are open. Every estimate is marked in the
+   `salary_estimated` column, so it can be found and replaced when the real
+   figure arrives.
+3. **The model can also help decide what to ask about** (planned). A salary
+   far from what the model predicts for that member's age and service is worth
+   querying even if it passes the fixed checks. Used this way, the model
+   doesn't replace the administrator's answer; it helps prioritise the
+   questions.
+
 ## How to run it
 
 Requires Python 3.11+.
@@ -140,6 +162,8 @@ tests/             31 pytest tests, run automatically on GitHub on every push
 
 ## What I'd do next
 
+- Use the salary model as an extra check: flag recorded salaries that are far
+  from the model's prediction, as candidate queries for the administrator.
 - Make the generator harder, with typos close to the limits, and show the
   trade-off between missed errors and false alarms as the thresholds change.
 - Accept Excel input, and map an administrator's own column names to the
