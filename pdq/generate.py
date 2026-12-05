@@ -256,7 +256,9 @@ def generate_files(members: int, seed: int, out: Path, verbose: bool = True) -> 
     answer_key.to_csv(key_path, index=False, date_format="%Y-%m-%d")
 
     if verbose:
-        print(f"Wrote {len(dirty):,} records to {membership_path}")
+        duplicates = len(dirty) - len(clean)
+        print(f"Wrote {len(dirty):,} records ({len(clean):,} members + {duplicates:,} duplicate rows) "
+              f"to {membership_path}")
         print(f"Injected {len(answer_key):,} errors (answer key: {key_path}):")
         print(answer_key["error_type"].value_counts().to_string())
     return membership_path, key_path

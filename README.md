@@ -37,7 +37,7 @@ estimate.
 
 | | |
 |---|---|
-| Records checked | 5,030 |
+| Records checked | 5,030 (5,000 members + 30 duplicate rows) |
 | Injected errors detected | **330 of 330 (100%)** |
 | False alarms (clean records flagged) | **0** |
 
