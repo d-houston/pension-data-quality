@@ -68,21 +68,41 @@ The Excel report (`output/data_quality_report.xlsx`) has these sheets:
 150 active members have no salary. Each method was trained on the 2,202 clean
 active records, using age and length of service:
 
-| Method | Cross-validated error | Error against true salaries |
-|---|---|---|
-| Age-band median (baseline) | 26.9% | 25.2% |
-| Linear regression (log salary) | 25.9% | 22.7% |
-| **Gradient boosting (log salary)** | **25.8%** | **22.3%** |
+Two measures are reported, because they answer different questions:
 
-*Error = mean absolute percentage error.*
+- **Per member:** how far out is a typical single estimate?
+- **Total salary:** how far out is the total for all 150 members? For
+  scheme-level work like a valuation or a buy-in quote, this is the one that
+  matters.
 
-Gradient boosting was picked using cross-validation alone, as it would have to
-be with real data, where the true values are unknown. The answer key then
-confirmed it was the right choice. The improvement over the simple baseline is
-real but modest. The generator gives salaries about ±30% random variation that
-age and service can't explain, so no model could do much better with these
-inputs. With real data, adding fields like grade or location is where the
-model would really help.
+| Method | Per member, £ (true) | Per member, % (true) | Total salary (true) | Total salary (cross-validated) |
+|---|---|---|---|---|
+| Age-band median (baseline) | £12,708 | 25.2% | −5.4% | −5.4% |
+| Linear regression (log salary) | £11,727 | 24.1% | −0.7% | +0.3% |
+| **Gradient boosting (log salary)** | **£11,286** | **23.7%** | **−0.9%** | **+0.3%** |
+
+*"True" = against the real salaries the generator removed; "cross-validated" = on clean records, each predicted by a model that never saw it.*
+
+**Gradient boosting** was picked on cross-validated £ error alone, as it would
+have to be with real data, where the true values are unknown. The answer key
+then confirmed it was the right choice.
+
+**Individual estimates are rough, and can't be much better with these
+inputs.** The generator gives salaries about ±30% random variation that age and
+service can't explain (standing in for grade, role and so on). Even a model
+that knew the generator's exact formula would be about 25% out per member. So
+an estimate like this is never good enough for one member's benefits: that's a
+query for the administrator. Better data sources would be last year's salary
+or contributions, if the file had them.
+
+**The total is what the estimates are for, and it needed a fix.** Models
+trained on log(salary) predict the *median* salary for a given age and
+service, not the average. With skewed pay, that understates the total: the
+first version was **5.6% too low**. A smearing correction (Duan, 1983)
+rescales the estimates and brings the total to **within 1%**. The trade-off is
+slightly worse per-member error (23.7% instead of 22.3%), which is the right
+way round for scheme-level work. The age-band median baseline has the same
+problem: it is 5.4% low.
 
 ## How this fits real practice
 
@@ -139,7 +159,7 @@ pdq/
 ├── report.py      Excel report
 ├── impute.py      missing-salary estimation and model comparison
 └── __main__.py    runs the whole pipeline
-tests/             31 pytest tests, run automatically on GitHub on every push
+tests/             32 pytest tests, run automatically on GitHub on every push
 ```
 
 ## Design decisions
@@ -157,6 +177,9 @@ tests/             31 pytest tests, run automatically on GitHub on every push
   is left out of training, so typos can't teach it wrong patterns.
 - **Estimates are always marked.** The output has a `salary_estimated` column,
   so estimated figures are never mistaken for real ones.
+- **The salary model is judged on the total, not just per member.** A
+  consistent understatement doesn't average out the way random error does, so
+  the log models include a bias correction, and both measures are reported.
 - **Sex is not used to estimate salary.** It shouldn't determine pay, and using
   it would build any existing pay gap into the estimates.
 

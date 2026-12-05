@@ -7,7 +7,9 @@ import pytest
 from pdq.checks import load_membership, run_checks
 from pdq.evaluate import evaluate
 from pdq.generate import build_clean_members, generate_files
-from pdq.impute import AgeBandMedian, estimate_missing_salaries
+from sklearn.linear_model import LinearRegression
+
+from pdq.impute import AgeBandMedian, LogSalaryRegressor, estimate_missing_salaries
 
 
 @pytest.fixture(scope="module")
@@ -45,6 +47,22 @@ def test_age_band_median_predicts_the_median_of_each_band():
     y = [20_000, 30_000, 100_000, 50_000, 60_000]
     model = AgeBandMedian().fit(X, y)
     assert list(model.predict(pd.DataFrame({"age": [22, 42]}))) == [30_000, 55_000]
+
+
+def test_bias_correction_keeps_total_salary_right():
+    # Skewed salaries: the uncorrected log model understates the total,
+    # the corrected one doesn't
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame({"age": rng.uniform(20, 65, 4000)})
+    y = (20_000 + 800 * X["age"]) * rng.lognormal(0, 0.3, 4000)
+    train, test = X.index < 3000, X.index >= 3000
+
+    def total_error(correct_bias):
+        model = LogSalaryRegressor(LinearRegression(), correct_bias=correct_bias).fit(X[train], y[train])
+        return model.predict(X[test]).sum() / y[test].sum() - 1
+
+    assert total_error(correct_bias=False) < -0.03
+    assert abs(total_error(correct_bias=True)) < 0.015
 
 
 def test_missing_salaries_are_filled_marked_and_nothing_else_changes(generated):
